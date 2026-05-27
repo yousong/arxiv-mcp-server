@@ -35,6 +35,16 @@ class Settings(BaseSettings):
         path.mkdir(parents=True, exist_ok=True)
         return path
 
+    @property
+    def NUM_RETRIES(self) -> int:
+        """Get the number of retries for arXiv API requests."""
+        return self._get_retry_param_from_args("num-retries", default=3)
+
+    @property
+    def DELAY_SECONDS(self) -> float:
+        """Get the delay between arXiv API requests in seconds."""
+        return self._get_retry_param_from_args("delay-seconds", default=3.0)
+
     def _get_storage_path_from_args(self) -> Path | None:
         """Extract storage path from command line arguments.
 
@@ -70,3 +80,38 @@ class Settings(BaseSettings):
             logger.warning(f"Invalid storage path: {e}")
 
         return None
+
+    def _get_retry_param_from_args(
+        self, param_name: str, default: int | float
+    ) -> int | float:
+        """Extract a retry parameter from command line arguments.
+
+        Args:
+            param_name: The parameter name (e.g., 'num-retries', 'delay-seconds').
+            default: The default value if not specified.
+
+        Returns:
+            The parameter value as int or float.
+        """
+        args = sys.argv[1:]
+
+        try:
+            param_index = args.index(f"--{param_name}")
+        except ValueError:
+            return default
+
+        if param_index + 1 >= len(args):
+            logger.warning(f"Missing value for --{param_name}, using default: {default}")
+            return default
+
+        try:
+            value = args[param_index + 1]
+            if isinstance(default, int):
+                return int(value)
+            else:
+                return float(value)
+        except (ValueError, TypeError) as e:
+            logger.warning(
+                f"Invalid value for --{param_name}: {e}, using default: {default}"
+            )
+            return default

@@ -60,7 +60,10 @@ def _process_paper(paper: arxiv.Result) -> Dict[str, Any]:
 async def handle_search(arguments: Dict[str, Any]) -> List[types.TextContent]:
     """Handle paper search requests."""
     try:
-        client = arxiv.Client()
+        client = arxiv.Client(
+            num_retries=settings.NUM_RETRIES,
+            delay_seconds=settings.DELAY_SECONDS,
+        )
         max_results = min(int(arguments.get("max_results", 10)), settings.MAX_RESULTS)
 
         # Build search query with category filtering

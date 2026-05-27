@@ -172,7 +172,10 @@ async def handle_download(arguments: Dict[str, Any]) -> List[types.TextContent]:
 
         # Start new download and conversion
         pdf_path = get_paper_path(paper_id, ".pdf")
-        client = arxiv.Client()
+        client = arxiv.Client(
+            num_retries=settings.NUM_RETRIES,
+            delay_seconds=settings.DELAY_SECONDS,
+        )
 
         # Initialize status
         conversion_statuses[paper_id] = ConversionStatus(
